@@ -1,0 +1,25 @@
+RAG significa Retrieval-Augmented Generation, o generación aumentada por recuperación. Es una técnica donde un sistema primero busca información relevante en documentos externos y luego usa esa información como contexto para generar una respuesta. La idea principal es que el modelo no responda solamente con su memoria interna.
+
+Un sistema RAG mínimo tiene cuatro pasos principales: cargar documentos, dividirlos en fragmentos, recuperar los fragmentos más relevantes y generar una respuesta con un modelo de lenguaje. En este proyecto, el documento se carga desde un archivo .txt, se divide en párrafos y luego se buscan los párrafos más relacionados con la pregunta del usuario.
+
+Dividir el documento en fragmentos es importante porque los modelos de lenguaje no siempre necesitan leer todo el documento completo. Si el sistema recupera solo las partes relevantes, la respuesta puede ser más precisa, más rápida y menos confusa para el modelo.
+
+Dividir por párrafos puede ser mejor que dividir por una cantidad fija de palabras o caracteres cuando el texto está bien organizado. Un párrafo normalmente contiene una idea completa, por lo que usar cada párrafo como fragmento ayuda a conservar el significado y evita cortar explicaciones importantes por la mitad.
+
+El chunk size define el tamaño máximo aproximado de cada fragmento cuando se divide por palabras o caracteres. Si el chunk size es muy pequeño, se puede perder contexto. Si es muy grande, el fragmento puede contener demasiado ruido o información no relacionada con la pregunta.
+
+El overlap es una repetición parcial entre fragmentos consecutivos. Sirve para evitar que una idea importante quede cortada entre dos chunks. Sin embargo, cuando se divide por párrafos bien escritos, el overlap puede ser menos necesario porque cada párrafo ya contiene una idea completa.
+
+La recuperación por palabras clave busca coincidencias entre las palabras de la pregunta y las palabras de cada fragmento. Por ejemplo, si el usuario pregunta “qué es RAG”, el sistema busca fragmentos donde aparezca la palabra “RAG” y les asigna un puntaje más alto.
+
+La búsqueda por palabras clave es simple, rápida e interpretable, pero tiene una limitación importante: no entiende bien los sinónimos. Si el documento dice “respuestas inventadas” y el usuario pregunta por “alucinaciones”, el sistema puede no encontrar coincidencias aunque las ideas estén relacionadas.
+
+Los embeddings mejoran la recuperación porque permiten buscar por significado y no solo por palabras exactas. Un modelo de embeddings convierte textos en vectores numéricos. Luego el sistema compara el vector de la pregunta con los vectores de los fragmentos para encontrar los más similares.
+
+Un buen prompt RAG debe indicar claramente que el modelo debe responder usando solo el contexto proporcionado. También debe decirle al modelo que no invente información y que responda “No encontré esa información en el documento” cuando la respuesta no esté en los fragmentos recuperados.
+
+La calidad de un sistema RAG depende mucho de la calidad del retrieval. Si el sistema recupera fragmentos incorrectos o irrelevantes, el modelo puede generar una respuesta incorrecta. Por eso es útil mostrar los fragmentos recuperados con una opción como --show-context para depurar el sistema.
+
+En este proyecto se usa Ollama para generar respuestas con un modelo local. Esto permite probar el flujo completo de RAG sin gastar créditos de una API externa. La arquitectura queda separada en partes: carga del documento, chunking, recuperación, construcción del prompt y generación de respuesta.
+
+La versión actual del proyecto es una implementación mínima y educativa. Sirve para entender cómo funciona RAG desde cero antes de agregar mejoras como embeddings, bases vectoriales, múltiples documentos, APIs con FastAPI, evaluación automática o almacenamiento persistente.
